@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Doubao Image Optimizer</title>
+<style>
+/* ===== Reset ===== */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f0f2f5;
+  --surface:#fff;
+  --surface-hover:#f8f9fb;
+  --border:#e8ecf1;
+  --border-light:#f2f4f8;
+  --primary:#4f6ef7;
+  --primary-light:#eef1fe;
+  --primary-dark:#3a56d4;
+  --success:#10b981;
+  --success-light:#ecfdf5;
+  --danger:#ef4444;
+  --danger-light:#fef2f2;
+  --warning:#f59e0b;
+  --text:#1a1a2e;
+  --text2:#64748b;
+  --text3:#94a3b8;
+  --radius:12px;
+  --radius-sm:8px;
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 1px 4px rgba(0,0,0,.06);
+  --shadow-md:0 4px 16px rgba(0,0,0,.08),0 2px 4px rgba(0,0,0,.04);
+  --shadow-lg:0 8px 30px rgba(0,0,0,.1);
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  --mono:"SF Mono","Fira Code","Cascadia Code","JetBrains Mono",monospace;
+  --transition:all .2s cubic-bezier(.4,0,.2,1);
+}
+body{
+  font-family:var(--font);
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  font-size:14px;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ===== Header ===== */
+.header{
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+  height:60px;
+  display:flex;
+  align-items:center;
+  padding:0 32px;
+  gap:12px;
+  position:sticky;
+  top:0;z-index:100;
+  backdrop-filter:blur(12px);
+  background:rgba(255,255,255,.92);
+}
+.header-logo{
+  width:32px;height:32px;
+  background:linear-gradient(135deg,var(--primary),#818cf8);
+  border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:17px;font-weight:700;
+}
+.header h1{font-size:16px;font-weight:600;letter-spacing:-.01em;}
+.header-badge{
+  font-size:11px;padding:2px 10px;
+  background:var(--primary-light);color:var(--primary);
+  border-radius:20px;font-weight:500;
+}
+.header-status{
+  margin-left:auto;display:flex;align-items:center;gap:8px;
+  font-size:12px;color:var(--text3);
+}
+.status-dot{
+  width:7px;height:7px;border-radius:50%;
+  background:var(--success);
+  box-shadow:0 0 0 2px var(--success-light);
+  animation:pulse 2s infinite;
+}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+
+/* ===== Layout ===== */
+.container{
+  max-width:1340px;margin:0 auto;padding:24px;
+  display:grid;grid-template-columns:340px 1fr;gap:24px;
+}
+@media(max-width:900px){.container{grid-template-columns:1fr;}}
+
+/* ===== Cards ===== */
+.panel{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:20px 22px;
+  margin-bottom:18px;
+  transition:var(--transition);
+}
+.panel:hover{border-color:#d0d5dd;}
+.panel-title{
+  font-size:11px;font-weight:600;color:var(--text3);
+  text-transform:uppercase;letter-spacing:.06em;
+  margin-bottom:14px;padding-bottom:10px;
+  border-bottom:1px solid var(--border-light);
+}
+
+/* ===== Form ===== */
+.fg{margin-bottom:14px;}
+.fg:last-child{margin-bottom:0;}
+.fg label{
+  display:block;font-size:12px;font-weight:500;
+  color:var(--text2);margin-bottom:4px;
+}
+.fg input,.fg textarea,.fg select{
+  width:100%;padding:9px 12px;
+  background:var(--bg);border:1.5px solid var(--border);
+  border-radius:var(--radius-sm);color:var(--text);
+  font-size:13px;font-family:inherit;
+  transition:var(--transition);
+  outline:none;
+}
+.fg input:focus,.fg textarea:focus,.fg select:focus{
+  border-color:var(--primary);
+  box-shadow:0 0 0 3px var(--primary-light);
+  background:var(--surface);
+}
+.fg textarea{min-height:56px;resize:vertical;}
+.fg select{
+  appearance:none;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 10px center;
+  padding-right:32px;
+}
+.hint{font-size:11px;color:var(--text3);margin-top:3px;line-height:1.4;}
+
+/* ===== Buttons ===== */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:9px 18px;border:none;border-radius:var(--radius-sm);
+  font-size:13px;font-weight:500;cursor:pointer;
+  transition:var(--transition);white-space:nowrap;
+  text-decoration:none;
+}
+.btn-primary{
+  background:linear-gradient(135deg,var(--primary),var(--primary-dark));
+  color:#fff;box-shadow:0 1px 3px rgba(79,110,247,.3);
+}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(79,110,247,.35);}
+.btn-primary:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none;}
+.btn-success{
+  background:linear-gradient(135deg,var(--success),#059669);
+  color:#fff;box-shadow:0 1px 3px rgba(16,185,129,.3);
+}
+.btn-success:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(16,185,129,.35);}
+.btn-success:disabled{opacity:.4;cursor:not-allowed;transform:none;}
+.btn-danger{
+  background:linear-gradient(135deg,var(--danger),#dc2626);
+  color:#fff;box-shadow:0 1px 3px rgba(239,68,68,.3);
+}
+.btn-danger:hover{transform:translateY(-1px);}
+.btn-outline{
+  background:var(--surface);border:1.5px solid var(--border);
+  color:var(--text2);
+}
+.btn-outline:hover{border-color:var(--primary);color:var(--primary);}
+.btn-sm{padding:5px 12px;font-size:12px;border-radius:6px;}
+.btn-group{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+
+/* ===== Tabs ===== */
+.tabs{
+  display:flex;gap:0;margin-bottom:14px;
+  background:var(--bg);border-radius:8px;padding:3px;
+}
+.tab{
+  flex:1;text-align:center;padding:7px 12px;cursor:pointer;
+  font-size:12px;font-weight:500;color:var(--text3);
+  border-radius:6px;transition:var(--transition);
+}
+.tab:hover{color:var(--text2);}
+.tab.active{
+  background:var(--surface);color:var(--primary);
+  box-shadow:0 1px 3px rgba(0,0,0,.06);
+}
+.tab-content{display:none;}
+.tab-content.active{display:block;}
+
+/* ===== Progress ===== */
+.progress-box{display:none;}
+.progress-box.active{display:block;}
+.progress-header{
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:13px;color:var(--text2);margin-bottom:6px;
+}
+.pbar{
+  background:var(--border-light);border-radius:20px;
+  height:6px;overflow:hidden;
+}
+.pbar-fill{
+  height:100%;border-radius:20px;
+  background:linear-gradient(90deg,var(--primary),var(--success));
+  transition:width .5s cubic-bezier(.4,0,.2,1);
+  width:0%;
+}
+.pstats{
+  display:flex;gap:20px;font-size:12px;color:var(--text2);
+  margin-top:10px;flex-wrap:wrap;
+}
+.pstats .s{display:flex;align-items:center;gap:4px;}
+.pstats .num{font-weight:600;font-size:15px;}
+.pstats .s.ok .num{color:var(--success);}
+.pstats .s.fail .num{color:var(--danger);}
+.pstats .s.current{
+  flex:1;min-width:100px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  color:var(--text3);
+}
+
+/* ===== Logs ===== */
+.log-box{
+  background:var(--bg);border-radius:var(--radius-sm);
+  padding:10px 12px;max-height:260px;overflow-y:auto;
+  font-family:var(--mono);font-size:11px;line-height:1.7;
+}
+.log-box::-webkit-scrollbar{width:4px;}
+.log-box::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px;}
+.log-box .l{
+  padding:2px 0;border-bottom:1px solid rgba(0,0,0,.02);
+  display:flex;gap:6px;
+}
+.log-box .l .t{color:var(--text3);flex-shrink:0;}
+.log-box .l .m{word-break:break-all;}
+.log-box .l.SUCCESS .m{color:var(--success);}
+.log-box .l.WARN .m{color:var(--warning);}
+.log-box .l.ERROR .m{color:var(--danger);}
+
+/* ===== File List ===== */
+.flist{list-style:none;font-size:12px;}
+.flist li{
+  display:flex;align-items:center;padding:6px 0;
+  border-bottom:1px solid var(--border-light);
+  gap:8px;
+}
+.flist li:last-child{border-bottom:none;}
+.flist .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.flist .sz{color:var(--text3);white-space:nowrap;font-size:11px;}
+.flist .del{
+  cursor:pointer;color:var(--text3);font-size:14px;line-height:1;
+  transition:var(--transition);
+}
+.flist .del:hover{color:var(--danger);}
+.upzone{
+  border:1.5px dashed var(--border);border-radius:var(--radius-sm);
+  padding:14px;text-align:center;color:var(--text3);font-size:12px;
+  cursor:pointer;transition:var(--transition);margin-top:10px;
+}
+.upzone:hover{border-color:var(--primary);color:var(--primary);background:var(--primary-light);}
+.upzone input{display:none;}
+
+/* ===== Image Grid ===== */
+.img-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));
+  gap:5px;margin-top:8px;
+}
+.img-grid .thumb{
+  aspect-ratio:1;background:var(--bg);
+  border-radius:5px;display:flex;align-items:center;
+  justify-content:center;font-size:20px;
+  border:1px solid var(--border-light);
+  position:relative;transition:var(--transition);
+}
+.img-grid .thumb:hover{border-color:var(--primary);}
+.img-grid .thumb .idx{
+  position:absolute;bottom:1px;right:3px;
+  font-size:8px;color:var(--text3);
+  background:var(--surface);padding:0 3px;border-radius:2px;
+  line-height:1.4;
+}
+
+/* ===== Toast ===== */
+.toast{
+  position:fixed;bottom:24px;right:24px;
+  background:var(--text);color:#fff;
+  border-radius:10px;padding:12px 20px;
+  font-size:13px;font-weight:500;
+  box-shadow:var(--shadow-lg);
+  z-index:999;opacity:0;transform:translateY(16px) scale(.95);
+  transition:all .3s cubic-bezier(.4,0,.2,1);
+  pointer-events:none;max-width:420px;
+  display:flex;align-items:center;gap:8px;
+}
+.toast.show{opacity:1;transform:translateY(0) scale(1);}
+.toast.ok{background:var(--success);}
+.toast.err{background:var(--danger);}
+
+/* ===== Empty ===== */
+.empty{text-align:center;padding:28px 16px;color:var(--text3);font-size:13px;}
+.empty .icon{font-size:28px;margin-bottom:6px;}
+
+/* ===== Mode Badge ===== */
+.mode-badge{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:3px 10px;border-radius:20px;
+  font-size:11px;font-weight:500;
+}
+.mode-badge.enhance{background:var(--success-light);color:var(--success);}
+.mode-badge.generate{background:var(--primary-light);color:var(--primary);}
+.mode-badge.custom{background:#fef3c7;color:#d97706;}
+
+/* ===== Misc ===== */
+.flex{display:flex;}
+.gap-6{gap:6px;}.gap-8{gap:8px;}.gap-12{gap:12px;}
+.items-center{align-items:center;}
+.mt-6{margin-top:6px;}.mt-8{margin-top:8px;}.mb-6{margin-bottom:6px;}.mb-8{margin-bottom:8px;}
+.w-full{width:100%;}
+.text-sm{font-size:12px;}
+.text-xs{font-size:11px;}
+.text-muted{color:var(--text2);}
+.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-logo">D</div>
+  <h1>Image Optimizer</h1>
+  <span class="header-badge">Seedream</span>
+  <div class="header-status">
+    <span class="status-dot"></span>
+    Server Running
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="container">
+
+<!-- ===== Sidebar ===== -->
+<div class="sidebar">
+
+  <!-- API -->
+  <div class="panel">
+    <div class="panel-title">API Configuration</div>
+    <div class="fg">
+      <label>API Key</label>
+      <input type="password" id="apiKey" placeholder="a1b2c3d4-e5f6-7890-abcd-ef1234567890" />
+      <div class="hint">Get from <a href="https://console.volcengine.com/ark" target="_blank" style="color:var(--primary)">Ark Console</a> → API Key Management</div>
+    </div>
+    <div class="fg">
+      <label>API Base URL</label>
+      <input type="text" id="apiBase" value="https://ark.cn-beijing.volces.com/api/v3" />
+    </div>
+    <div class="fg">
+      <label>Generation Endpoint（Seedream）</label>
+      <input type="text" id="generationModel" placeholder="ep-20250101-xxxxx" />
+      <div class="hint">Your Seedream Endpoint ID from Ark Console</div>
+    </div>
+    <button class="btn btn-primary w-full" onclick="saveConfig()">Save Config</button>
+  </div>
+
+  <!-- Folders -->
+  <div class="panel">
+    <div class="panel-title">Folders</div>
+    <div class="fg">
+      <label>Source Folder</label>
+      <input type="text" id="sourceFolder" placeholder="D:\photos\input" />
+    </div>
+    <div class="fg">
+      <label>Output Folder</label>
+      <input type="text" id="outputFolder" placeholder="D:\photos\output" />
+    </div>
+  </div>
+
+  <!-- Mode + Prompt -->
+  <div class="panel">
+    <div class="panel-title">Optimization Settings</div>
+    <div class="fg">
+      <label>Processing Mode</label>
+      <select id="modeSelect">
+        <option value="enhance">Enhance — 图像增强（流程图/表格/文档）</option>
+        <option value="generate">Generate — AI 重绘（照片，带固定前缀）</option>
+        <option value="custom">Custom — 自定义 Prompt（你的提示词原样发送）</option>
+      </select>
+    </div>
+    <div class="fg">
+      <label>Prompt / 提示词</label>
+      <textarea id="keywords" placeholder="高清修复，细节丰富，色彩自然，光影通透..."></textarea>
+    </div>
+    <div class="fg">
+      <label>Output Size（Generate 模式）</label>
+      <select id="imageSize">
+        <option value="2k">2k</option>
+        <option value="4k">4k</option>
+        <option value="1k">1k</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Knowledge & Skills -->
+  <div class="panel">
+    <div class="tabs">
+      <div class="tab active" data-tab="knowledge" onclick="switchTab('knowledge')">Knowledge</div>
+      <div class="tab" data-tab="skills" onclick="switchTab('skills')">Skills</div>
+    </div>
+    <div id="knowledge-tab" class="tab-content active">
+      <ul class="flist" id="knowledgeList"><li class="text-muted" style="justify-content:center;color:var(--text3);">No files</li></ul>
+      <div class="upzone" onclick="document.getElementById('knowledgeFile').click()">
+        + Upload (.txt, .md, .json)
+        <input type="file" id="knowledgeFile" accept=".txt,.md,.json,.yaml,.yml,.csv" onchange="uploadKnowledge(this)" />
+      </div>
+    </div>
+    <div id="skills-tab" class="tab-content">
+      <ul class="flist" id="skillsList"><li class="text-muted" style="justify-content:center;color:var(--text3);">No files</li></ul>
+      <div class="upzone" onclick="document.getElementById('skillFile').click()">
+        + Upload (.txt, .md, .py)
+        <input type="file" id="skillFile" accept=".txt,.md,.py,.json" onchange="uploadSkill(this)" />
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== Main ===== -->
+<div class="main">
+
+  <!-- Preview -->
+  <div class="panel">
+    <div class="flex items-center gap-8">
+      <div class="panel-title" style="border:none;padding:0;margin:0;flex:1;">Images</div>
+      <button class="btn btn-outline btn-sm" onclick="previewImages()">Refresh</button>
+      <span class="text-sm text-muted" id="previewCount">—</span>
+    </div>
+    <div id="imagePreview" class="empty">
+      <div class="icon">📁</div>
+      <p>Set source folder and click Refresh</p>
+    </div>
+  </div>
+
+  <!-- Control -->
+  <div class="panel">
+    <div class="panel-title">Run</div>
+    <div class="btn-group mb-8">
+      <button class="btn btn-success" id="startBtn" onclick="startOptimize()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        Start
+      </button>
+      <button class="btn btn-danger" id="cancelBtn" onclick="cancelOptimize()" style="display:none">Cancel</button>
+      <span class="text-sm text-muted" id="taskStatus">Ready</span>
+      <span id="modeLabel" class="mode-badge enhance" style="margin-left:auto">Enhance</span>
+    </div>
+
+    <div class="progress-box" id="progressSection">
+      <div class="progress-header">
+        <span id="progressLabel">0 / 0</span>
+        <span id="progressPercent">0%</span>
+      </div>
+      <div class="pbar"><div class="pbar-fill" id="progressBar"></div></div>
+      <div class="pstats">
+        <span class="s ok">Done <span class="num" id="successCount">0</span></span>
+        <span class="s fail">Failed <span class="num" id="failCount">0</span></span>
+        <span class="s current" id="currentFile">—</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Logs -->
+  <div class="panel">
+    <div class="flex items-center gap-8 mb-6">
+      <div class="panel-title" style="border:none;padding:0;margin:0;flex:1;">Log</div>
+      <button class="btn btn-outline btn-xs" onclick="clearLogs()">Clear</button>
+      <button class="btn btn-outline btn-xs" onclick="exportLogs()">Export</button>
+    </div>
+    <div class="log-box" id="logContainer">
+      <div class="text-muted text-sm" style="text-align:center;padding:20px;color:var(--text3);">No log entries</div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<script>
+// ===== Toast =====
+let _t;
+function toast(m,t){
+  const el=document.getElementById('toast');
+  el.textContent=m;el.className='toast show '+(t==='success'?'ok':t==='error'?'err':'');
+  clearTimeout(_t);_t=setTimeout(()=>el.classList.remove('show'),2800);
+}
+
+// ===== Mode Badge Sync =====
+function syncModeBadge(){
+  const v=document.getElementById('modeSelect').value;
+  const el=document.getElementById('modeLabel');
+  const labels={enhance:'Enhance',generate:'Generate (AI)',custom:'Custom'};
+  const classes={enhance:'enhance',generate:'generate',custom:'custom'};
+  el.textContent=labels[v]||'Enhance';
+  el.className='mode-badge '+(classes[v]||'enhance');
+}
+
+// ===== Config =====
+async function loadConfig(){
+  try{
+    const r=await fetch('/api/config');const c=await r.json();
+    document.getElementById('apiKey').value=c.api_key||'';
+    document.getElementById('apiBase').value=c.api_base||'https://ark.cn-beijing.volces.com/api/v3';
+    document.getElementById('generationModel').value=c.generation_model||'';
+    document.getElementById('sourceFolder').value=c.source_folder||'';
+    document.getElementById('outputFolder').value=c.output_folder||'';
+    document.getElementById('keywords').value=c.keywords||'';
+    document.getElementById('modeSelect').value=c.mode||'enhance';
+    document.getElementById('imageSize').value=c.image_size||'2k';
+    syncModeBadge();
+  }catch(e){}
+}
+async function saveConfig(){
+  const d={
+    api_key:document.getElementById('apiKey').value,
+    api_base:document.getElementById('apiBase').value,
+    generation_model:document.getElementById('generationModel').value,
+    source_folder:document.getElementById('sourceFolder').value,
+    output_folder:document.getElementById('outputFolder').value,
+    keywords:document.getElementById('keywords').value,
+    mode:document.getElementById('modeSelect').value,
+    image_size:document.getElementById('imageSize').value,
+  };
+  try{
+    const r=await fetch('/api/config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});
+    if(r.ok){toast('Config saved','success');syncModeBadge();}else{const e=await r.json();toast(e.detail||'Save failed','error');}
+  }catch(e){toast('Save failed','error');}
+}
+document.getElementById('modeSelect').addEventListener('change',syncModeBadge);
+
+// ===== Tabs =====
+function switchTab(t){
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
+  document.querySelector(`.tab[data-tab="${t}"]`).classList.add('active');
+  document.getElementById(t+'-tab').classList.add('active');
+  if(t==='knowledge') loadKnowledge(); else loadSkills();
+}
+
+// ===== Knowledge =====
+async function loadKnowledge(){
+  try{
+    const r=await fetch('/api/knowledge');const files=await r.json();
+    const el=document.getElementById('knowledgeList');
+    if(!files.length){el.innerHTML='<li class="text-muted" style="justify-content:center;color:var(--text3);">No files</li>';return;}
+    el.innerHTML=files.map(f=>`<li><span class="nm">${f.name}</span><span class="sz">${(f.size/1024).toFixed(1)}K</span><span class="del" onclick="delK('${f.name}')">✕</span></li>`).join('');
+  }catch(e){}
+}
+async function uploadKnowledge(i){
+  const f=i.files[0];if(!f)return;
+  const fd=new FormData();fd.append('file',f);
+  try{const r=await fetch('/api/knowledge/upload',{method:'POST',body:fd});if(r.ok){toast('Uploaded','success');loadKnowledge();}else{const e=await r.json();toast(e.detail||'Upload failed','error');}}catch(e){toast('Upload failed','error');}
+  i.value='';
+}
+async function delK(n){
+  if(!confirm('Delete?'))return;
+  try{await fetch('/api/knowledge/'+encodeURIComponent(n),{method:'DELETE'});toast('Deleted','info');loadKnowledge();}catch(e){}
+}
+
+// ===== Skills =====
+async function loadSkills(){
+  try{const r=await fetch('/api/skills');const files=await r.json();const el=document.getElementById('skillsList');if(!files.length){el.innerHTML='<li class="text-muted" style="justify-content:center;color:var(--text3);">No files</li>';return;}el.innerHTML=files.map(f=>`<li><span class="nm">${f.name}</span><span class="sz">${(f.size/1024).toFixed(1)}K</span><span class="del" onclick="delS('${f.name}')">✕</span></li>`).join('');}catch(e){}
+}
+async function uploadSkill(i){
+  const f=i.files[0];if(!f)return;const fd=new FormData();fd.append('file',f);
+  try{const r=await fetch('/api/skills/upload',{method:'POST',body:fd});if(r.ok){toast('Uploaded','success');loadSkills();}else{const e=await r.json();toast(e.detail||'Upload failed','error');}}catch(e){toast('Upload failed','error');}
+  i.value='';
+}
+async function delS(n){
+  if(!confirm('Delete?'))return;
+  try{await fetch('/api/skills/'+encodeURIComponent(n),{method:'DELETE'});toast('Deleted','info');loadSkills();}catch(e){}
+}
+
+// ===== Preview =====
+async function previewImages(){
+  const el=document.getElementById('imagePreview');const ct=document.getElementById('previewCount');
+  try{
+    const r=await fetch('/api/preview');
+    if(!r.ok){const e=await r.json();el.innerHTML=`<div class="empty"><div class="icon">⚠️</div><p>${e.detail||'Load failed'}</p></div>`;ct.textContent='Error';return;}
+    const d=await r.json();const imgs=d.images||[];ct.textContent=imgs.length+' images';
+    if(!imgs.length){el.innerHTML=`<div class="empty"><div class="icon">📭</div><p>No images</p></div>`;return;}
+    const max=50;const show=imgs.slice(0,max);
+    el.innerHTML='<div class="img-grid">'+show.map((_,i)=>`<div class="thumb"><span>🖼</span><span class="idx">${i+1}</span></div>`).join('')+(imgs.length>max?`<div class="thumb" style="font-size:13px;font-weight:500">+${imgs.length-max}</div>`:'')+'</div>';
+  }catch(e){el.innerHTML=`<div class="empty"><div class="icon">⚠️</div><p>${e.message}</p></div>`;ct.textContent='Error';}
+}
+
+// ===== Optimize =====
+let _poll=false;
+async function startOptimize(){
+  const btn=document.getElementById('startBtn');const cbtn=document.getElementById('cancelBtn');
+  btn.disabled=true;btn.textContent='Starting...';
+  try{
+    const r=await fetch('/api/optimize/start',{method:'POST'});
+    if(!r.ok){const e=await r.json();toast(e.detail||'Start failed','error');btn.disabled=false;btn.textContent='Start';return;}
+    const d=await r.json();
+    toast('Started: '+d.total+' images','success');
+    document.getElementById('progressSection').classList.add('active');
+    document.getElementById('progressBar').style.width='0%';
+    document.getElementById('progressLabel').textContent='0 / '+d.total;
+    document.getElementById('progressPercent').textContent='0%';
+    document.getElementById('taskStatus').textContent='Running';
+    btn.style.display='none';cbtn.style.display='inline-flex';
+    document.getElementById('successCount').textContent='0';document.getElementById('failCount').textContent='0';document.getElementById('currentFile').textContent='—';
+    _poll=true;pollStatus();
+  }catch(e){toast(e.message,'error');btn.disabled=false;btn.textContent='Start';}
+}
+async function cancelOptimize(){
+  try{await fetch('/api/optimize/cancel',{method:'POST'});toast('Cancelling','info');}catch(e){}
+}
+async function pollStatus(){
+  if(!_poll)return;
+  try{
+    const r=await fetch('/api/optimize/status');const s=await r.json();
+    const p=Math.min(s.progress,100);
+    document.getElementById('progressBar').style.width=p+'%';
+    document.getElementById('progressLabel').textContent=s.current+' / '+s.total;
+    document.getElementById('progressPercent').textContent=p+'%';
+    document.getElementById('successCount').textContent=s.success_count;
+    document.getElementById('failCount').textContent=s.fail_count;
+    document.getElementById('currentFile').textContent=s.current_file||'—';
+    updateLogs(s.logs);
+    if(s.finished||!s.running){
+      _poll=false;
+      const btn=document.getElementById('startBtn');const cbtn=document.getElementById('cancelBtn');
+      btn.style.display='inline-flex';btn.disabled=false;btn.textContent='Start';cbtn.style.display='none';
+      document.getElementById('taskStatus').textContent=s.finished?'Done ('+s.success_count+' OK, '+s.fail_count+' failed)':'Cancelled';
+      return;
+    }
+    setTimeout(pollStatus,500);
+  }catch(e){setTimeout(pollStatus,1000);}
+}
+
+// ===== Logs =====
+let _lc=0;
+function updateLogs(logs){
+  const el=document.getElementById('logContainer');
+  if(!logs||!logs.length){if(!_lc)el.innerHTML='<div class="text-muted text-sm" style="text-align:center;padding:20px;color:var(--text3);">No log entries</div>';return;}
+  if(logs.length>_lc){
+    if(!_lc)el.innerHTML='';
+    logs.slice(_lc).forEach(l=>{
+      const d=document.createElement('div');d.className='l '+l.level;
+      d.innerHTML='<span class="t">'+esc(l.time)+'</span><span class="m">'+esc(l.message)+'</span>';
+      el.appendChild(d);
+    });
+    el.scrollTop=el.scrollHeight;_lc=logs.length;
+  }
+}
+function clearLogs(){document.getElementById('logContainer').innerHTML='<div class="text-muted text-sm" style="text-align:center;padding:20px;color:var(--text3);">No log entries</div>';_lc=0;}
+function exportLogs(){
+  const entries=document.querySelectorAll('.log-box .l');
+  if(!entries.length){toast('No logs','info');return;}
+  let t='=== Doubao Image Optimizer Log ===\n'+new Date().toLocaleString()+'\n\n';
+  entries.forEach(e=>{t+=e.textContent+'\n';});
+  const b=new Blob([t],{type:'text/plain;charset=utf-8'});const a=document.createElement('a');
+  a.href=URL.createObjectURL(b);a.download='optimize-log-'+Date.now()+'.txt';a.click();URL.revokeObjectURL(a);
+  toast('Exported','success');
+}
+function esc(s){const d=document.createElement('div');d.textContent=s||'';return d.innerHTML;}
+
+// ===== Init =====
+document.addEventListener('DOMContentLoaded',async()=>{
+  await loadConfig();loadKnowledge();
+  setTimeout(()=>{if(document.getElementById('sourceFolder').value)previewImages();},400);
+});
+</script>
+</body>
+</html>
